@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 transition-colors duration-300 font-sans antialiased;
+  }
+  body.dark {
+    @apply bg-slate-950 text-slate-100;
+  }
+}
+
+/* Custom premium classes */
+.glass-panel {
+  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-xl shadow-slate-100/40;
+}
+.dark .glass-panel {
+  @apply bg-slate-900/70 backdrop-blur-md border border-slate-800/50 shadow-xl shadow-black/20;
+}
+
+.input-field {
+  @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/50 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition-all duration-200 dark:border-slate-800 dark:bg-slate-900/50 dark:focus:border-brand-500 dark:focus:ring-brand-950;
+}
+
+.btn-primary {
+  @apply px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl shadow-lg shadow-brand-600/20 hover:shadow-brand-600/35 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2;
+}
+
+.btn-secondary {
+  @apply px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium rounded-xl active:scale-[0.98] transition-all duration-200 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900 flex items-center justify-center gap-2;
+}
+
+/* Animations */
+@keyframes pulse-green {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 20px rgba(16, 185, 129, 0);
+  }
+}
+.animate-pulse-green {
+  animation: pulse-green 1.5s infinite;
+}
+
+/* Printing ID Card Layout */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-id-card-area, #printable-id-card-area * {
+    visibility: visible;
+  }
+  #printable-id-card-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

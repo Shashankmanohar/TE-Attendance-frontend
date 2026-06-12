@@ -242,10 +242,37 @@ const Scanner: React.FC = () => {
     let isMounted = true;
     let html5QrCode: Html5Qrcode | null = null;
 
-    if (scanning && selectedCameraId && !showLogo) {
+    if (scanning && !showLogo) {
       const initScanner = async () => {
         await new Promise((resolve) => setTimeout(resolve, 350));
         if (!isMounted) return;
+
+        // If selectedCameraId is not set, request camera permission and fetch devices
+        if (!selectedCameraId) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            stream.getTracks().forEach(track => track.stop());
+
+            const devices = await Html5Qrcode.getCameras();
+            if (devices && devices.length > 0 && isMounted) {
+              setCameras(devices);
+              const backCam = devices.find(d => 
+                d.label.toLowerCase().includes('back') || 
+                d.label.toLowerCase().includes('rear') || 
+                d.label.toLowerCase().includes('environment')
+              );
+              setSelectedCameraId(backCam ? backCam.id : devices[0].id);
+              return;
+            }
+          } catch (err) {
+            console.warn('Failed to prompt camera permission/devices:', err);
+            if (isMounted) {
+              setErrorMsg('Camera permission denied.');
+              setTimeout(() => setErrorMsg(null), 3000);
+            }
+            return;
+          }
+        }
 
         try {
           html5QrCode = new Html5Qrcode('qr-scanner-box');

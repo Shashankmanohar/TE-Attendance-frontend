@@ -235,7 +235,7 @@ const Students: React.FC = () => {
     setFormCourse(student.course);
     setFormBatchId(student.batchId?._id || '');
     setPhotoFile(null);
-    setPhotoPreview(student.photoUrl ? `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${student.photoUrl}` : null);
+    setPhotoPreview(student.photoUrl ? (student.photoUrl.startsWith('http') ? student.photoUrl : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${student.photoUrl}`) : null);
     setShowFormModal(true);
   };
 
@@ -423,7 +423,7 @@ const Students: React.FC = () => {
                     <td className="p-5 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center">
                         {student.photoUrl ? (
-                          <img src={`${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${student.photoUrl}`} alt={student.name} className="w-full h-full object-cover" />
+                          <img src={student.photoUrl.startsWith('http') ? student.photoUrl : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${student.photoUrl}`} alt={student.name} className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full bg-brand-50 text-brand-600 dark:bg-slate-800 dark:text-slate-400 flex items-center justify-center font-bold text-sm">
                             {student.name.charAt(0).toUpperCase()}

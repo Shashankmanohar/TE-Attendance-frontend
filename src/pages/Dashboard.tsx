@@ -284,7 +284,7 @@ const Dashboard: React.FC = () => {
                   >
                     <div className="w-12 h-12 rounded-xl bg-slate-200 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center">
                       {scan.photoUrl ? (
-                        <img src={`${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${scan.photoUrl}`} alt={scan.name} className="w-full h-full object-cover" />
+                        <img src={scan.photoUrl.startsWith('http') ? scan.photoUrl : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${scan.photoUrl}`} alt={scan.name} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full bg-brand-100 text-brand-600 dark:bg-slate-800 dark:text-slate-400 flex items-center justify-center font-bold text-sm">
                           {scan.name.charAt(0).toUpperCase()}

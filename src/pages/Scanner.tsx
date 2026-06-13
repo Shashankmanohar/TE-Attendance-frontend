@@ -519,7 +519,7 @@ const Scanner: React.FC = () => {
               <div className="w-full h-full rounded-full border-4 border-emerald-500 overflow-hidden bg-slate-950 shadow-2xl relative flex items-center justify-center">
                 {scannedStudent.photoUrl ? (
                   <img
-                    src={`${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${scannedStudent.photoUrl}`}
+                    src={scannedStudent.photoUrl.startsWith('http') ? scannedStudent.photoUrl : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${scannedStudent.photoUrl}`}
                     alt={scannedStudent.name}
                     className="w-full h-full object-cover"
                   />

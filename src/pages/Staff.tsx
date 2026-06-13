@@ -194,7 +194,7 @@ const Staff: React.FC = () => {
     setFormEmail(member.email || '');
     setFormAddress(member.address);
     setPhotoFile(null);
-    setPhotoPreview(member.photoUrl ? `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${member.photoUrl}` : null);
+    setPhotoPreview(member.photoUrl ? (member.photoUrl.startsWith('http') ? member.photoUrl : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${member.photoUrl}`) : null);
     setShowFormModal(true);
   };
 
@@ -347,7 +347,7 @@ const Staff: React.FC = () => {
                 <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0 flex items-center justify-center border border-slate-200/50 dark:border-slate-800">
                   {member.photoUrl ? (
                     <img 
-                      src={`${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${member.photoUrl}`} 
+                      src={member.photoUrl.startsWith('http') ? member.photoUrl : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${member.photoUrl}`} 
                       alt={member.name} 
                       className="w-full h-full object-cover"
                     />

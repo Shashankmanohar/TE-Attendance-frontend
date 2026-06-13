@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['Single-logo.webp', 'TE-logo.webp', 'webflora-logo.webp'],
+      includeAssets: ['Single-logo-TE.png', 'TE-logo.webp', 'webflora-logo.webp'],
       manifest: {
         name: 'Team Excellent Attendance',
         short_name: 'TE Attendance',
@@ -20,15 +20,15 @@ export default defineConfig({
         start_url: '/',
         icons: [
           {
-            src: 'Single-logo.webp',
+            src: 'Single-logo-TE.png',
             sizes: '192x192',
-            type: 'image/webp',
+            type: 'image/png',
             purpose: 'any'
           },
           {
-            src: 'Single-logo.webp',
+            src: 'Single-logo-TE.png',
             sizes: '512x512',
-            type: 'image/webp',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]

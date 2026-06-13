@@ -183,7 +183,7 @@ const Attendance: React.FC = () => {
           <h2 className="text-3xl font-extrabold tracking-tight dark:text-white">Attendance Records</h2>
           <p className="text-slate-400 text-sm">Query scans, correct records manually, and export attendance logs.</p>
         </div>
-        <div className="flex gap-2 w-full md:w-auto">
+        <div className="flex flex-wrap gap-2 w-full md:w-auto">
           <button onClick={triggerExportExcel} className="btn-secondary flex-1 md:flex-none">
             <FileSpreadsheet size={16} className="text-emerald-500" />
             <span>Export Excel</span>

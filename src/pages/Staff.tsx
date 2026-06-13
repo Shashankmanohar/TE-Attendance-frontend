@@ -271,12 +271,12 @@ const Staff: React.FC = () => {
   return (
     <div className="space-y-8 p-1">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight dark:text-white">Staff Directory</h2>
           <p className="text-slate-400 text-sm">Add administrators and general staff, generate staff QR cards, and manage roles.</p>
         </div>
-        <button onClick={handleOpenCreateModal} className="btn-primary">
+        <button onClick={handleOpenCreateModal} className="btn-primary w-full sm:w-auto">
           <Plus size={18} />
           <span>Add Staff Member</span>
         </button>

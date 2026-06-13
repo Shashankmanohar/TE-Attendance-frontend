@@ -10,17 +10,24 @@ import {
   Settings, 
   LogOut,
   GraduationCap,
-  Briefcase
+  Briefcase,
+  X
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
     navigate('/login');
+    onClose();
   };
 
   const navItems = [
@@ -79,10 +86,17 @@ const Sidebar: React.FC = () => {
   );
 
   return (
-    <aside className="w-72 bg-white border-r border-slate-200 flex flex-col h-screen fixed left-0 top-0 transition-colors duration-300 dark:bg-slate-900 dark:border-slate-800 z-30 no-print">
+    <aside className={`w-72 bg-white border-r border-slate-200 flex flex-col h-screen fixed left-0 top-0 transition-transform duration-300 ease-in-out dark:bg-slate-900 dark:border-slate-800 z-30 no-print lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
       {/* Brand/Logo header */}
-      <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-center">
+      <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between lg:justify-center">
         <img src="/TE-logo.webp" alt="Team Excellent Logo" className="h-12 object-contain" />
+        <button 
+          onClick={onClose} 
+          className="lg:hidden p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/50 rounded-xl transition-all"
+          aria-label="Close sidebar"
+        >
+          <X size={20} />
+        </button>
       </div>
 
       {/* Navigation Links */}
@@ -91,6 +105,7 @@ const Sidebar: React.FC = () => {
           <NavLink
             key={item.name}
             to={item.path}
+            onClick={onClose}
             className={({ isActive }) => 
               `flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-150 ${
                 isActive 

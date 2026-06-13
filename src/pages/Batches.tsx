@@ -120,12 +120,12 @@ const Batches: React.FC = () => {
   return (
     <div className="space-y-8 p-1">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight dark:text-white">Batch & Class Management</h2>
           <p className="text-slate-400 text-sm">Create batches and map schedules to student classes.</p>
         </div>
-        <button onClick={handleOpenCreateModal} className="btn-primary">
+        <button onClick={handleOpenCreateModal} className="btn-primary w-full sm:w-auto">
           <Plus size={18} />
           <span>Add New Batch</span>
         </button>

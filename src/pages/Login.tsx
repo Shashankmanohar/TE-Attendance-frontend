@@ -55,14 +55,14 @@ const Login: React.FC = () => {
       </div>
 
       {/* 2. Right Side: Login Panel */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-16 relative">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 sm:p-16 relative min-h-screen">
         {/* Mobile-only branding header */}
-        <div className="absolute top-8 left-8 flex items-center gap-2 lg:hidden">
+        <div className="absolute top-6 left-6 flex items-center gap-2 lg:hidden">
           <img src="/TE-logo.webp" alt="Team Excellent Logo" className="h-8 object-contain" />
           <span className="font-extrabold tracking-tight text-slate-800 dark:text-white">Excellent ERP</span>
         </div>
 
-        <div className="w-full max-w-[420px] space-y-10">
+        <div className="w-full max-w-[420px] space-y-10 mt-12 lg:mt-0">
           {/* Section Header */}
           <div className="space-y-2">
             <h3 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Sign In</h3>

@@ -38,14 +38,38 @@ const PrivateRoute: React.FC<{ children: React.ReactNode; allowedRoles?: string[
   return <>{children}</>;
 };
 
+import { Menu } from 'lucide-react';
+
 // Main Layout Frame Wrapper
 const AppLayout: React.FC = () => {
   const { user } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
   
   return (
     <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-      <Sidebar />
-      <main className="flex-1 ml-72 p-8 min-h-screen overflow-x-hidden print:ml-0 print:p-0">
+      {/* Mobile Top Navigation Header */}
+      <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 z-20 no-print transition-colors duration-300">
+        <button 
+          onClick={() => setSidebarOpen(true)} 
+          className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 rounded-xl transition-all"
+          aria-label="Open sidebar"
+        >
+          <Menu size={22} />
+        </button>
+        <img src="/TE-logo.webp" alt="Team Excellent Logo" className="h-9 object-contain" />
+        <div className="w-9"></div> {/* Spacer to center the logo */}
+      </header>
+
+      {/* Backdrop overlay for mobile sidebar */}
+      {sidebarOpen && (
+        <div 
+          className="lg:hidden fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-25 no-print"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <main className="flex-1 lg:ml-72 p-4 md:p-8 pt-20 lg:pt-8 min-h-screen overflow-x-hidden print:ml-0 print:p-0">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           

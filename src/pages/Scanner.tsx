@@ -289,7 +289,7 @@ const Scanner: React.FC = () => {
               },
               aspectRatio: 1.0,
               experimentalFeatures: {
-                useBarCodeDetectorIfSupported: true
+                useBarCodeDetectorIfSupported: false
               }
             },
             (decodedText) => {

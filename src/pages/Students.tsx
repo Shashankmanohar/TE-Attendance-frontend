@@ -11,7 +11,8 @@ import {
   UserPlus, 
   GraduationCap,
   Calendar,
-  CheckCircle
+  CheckCircle,
+  Camera
 } from 'lucide-react';
 
 interface Student {
@@ -102,6 +103,71 @@ const Students: React.FC = () => {
   const [formBatchId, setFormBatchId] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [videoStream, setVideoStream] = useState<MediaStream | null>(null);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 400, height: 400, facingMode: 'user' } });
+      setVideoStream(stream);
+      setIsCameraActive(true);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      }, 100);
+    } catch (err) {
+      console.error('Error accessing webcam:', err);
+      alert('Could not access webcam. Please ensure camera permissions are granted.');
+    }
+  };
+
+  const stopCamera = () => {
+    if (videoStream) {
+      videoStream.getTracks().forEach(track => track.stop());
+      setVideoStream(null);
+    }
+    setIsCameraActive(false);
+  };
+
+  const capturePhoto = () => {
+    if (videoRef.current) {
+      const video = videoRef.current;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 400;
+      canvas.height = video.videoHeight || 400;
+      
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const file = new File([blob], `capture_${Date.now()}.jpg`, { type: 'image/jpeg' });
+            setPhotoFile(file);
+            setPhotoPreview(URL.createObjectURL(file));
+            stopCamera();
+          }
+        }, 'image/jpeg', 0.9);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!showFormModal) {
+      stopCamera();
+    }
+  }, [showFormModal]);
+
+  useEffect(() => {
+    return () => {
+      if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [videoStream]);
 
   const fetchStudents = async () => {
     try {
@@ -440,24 +506,65 @@ const Students: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto max-h-[75vh]">
-              {/* Photo Upload Box */}
-              <div className="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-950/40 rounded-2xl border border-slate-150 dark:border-slate-900">
-                <div className="w-24 h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center overflow-hidden flex-shrink-0 relative border border-slate-350 dark:border-slate-700">
-                  {photoPreview ? (
-                    <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
-                  ) : (
-                    <Upload className="text-slate-450 stroke-1" size={24} />
-                  )}
+              {/* Photo Upload & Webcam Capture Box */}
+              <div className="flex flex-col gap-4 p-4 bg-slate-50 dark:bg-slate-950/40 rounded-2xl border border-slate-150 dark:border-slate-900">
+                <div className="flex items-center gap-4">
+                  <div className="w-24 h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center relative border border-slate-350 dark:border-slate-700">
+                    {photoPreview ? (
+                      <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <Upload className="text-slate-450 stroke-1" size={24} />
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    <h4 className="text-sm font-bold text-slate-850 dark:text-slate-200 font-sans leading-none">Student Photo</h4>
+                    <p className="text-[11px] text-slate-400">Supported formats: JPG, PNG. Max 5MB file size.</p>
+                    <div className="flex gap-2">
+                      <label className="btn-secondary py-1.5 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                        <Upload size={12} />
+                        <span>Choose File</span>
+                        <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                      </label>
+                      {!isCameraActive ? (
+                        <button
+                          type="button"
+                          onClick={startCamera}
+                          className="btn-secondary py-1.5 px-3 text-xs inline-flex items-center gap-1.5"
+                        >
+                          <Camera size={12} />
+                          <span>Capture Live</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={stopCamera}
+                          className="btn-secondary py-1.5 px-3 text-xs inline-flex items-center gap-1.5 text-rose-500 hover:text-rose-600"
+                        >
+                          <X size={12} />
+                          <span>Cancel Camera</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="space-y-1.5">
-                  <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">Upload Student Photo</h4>
-                  <p className="text-[11px] text-slate-400">Supported formats: JPG, PNG. Max 5MB file size.</p>
-                  <label className="btn-secondary py-1.5 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer">
-                    <Upload size={12} />
-                    <span>Choose Image File</span>
-                    <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
-                  </label>
-                </div>
+
+                {isCameraActive && (
+                  <div className="flex flex-col items-center gap-3 bg-slate-100 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      className="w-48 h-48 rounded-xl object-cover bg-black border border-slate-300 dark:border-slate-700"
+                    />
+                    <button
+                      type="button"
+                      onClick={capturePhoto}
+                      className="btn-primary py-1.5 px-4 text-xs font-bold"
+                    >
+                      Take Photo
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Form Grid */}

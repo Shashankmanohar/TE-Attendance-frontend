@@ -11,11 +11,14 @@ import {
   Plus, 
   ToggleLeft, 
   ToggleRight,
-  Database
+  Database,
+  X,
+  Download
 } from 'lucide-react';
 
 interface StaffUser {
   _id: string;
+  userId?: string;
   name: string;
   email: string;
   role: 'admin' | 'teacher' | 'scanner_operator';
@@ -23,6 +26,7 @@ interface StaffUser {
   branchId: {
     name: string;
   };
+  qrCodeData?: string;
 }
 
 interface ActivityLog {
@@ -152,27 +156,48 @@ const Settings: React.FC = () => {
                     <th className="pb-3">Email Address</th>
                     <th className="pb-3">Role</th>
                     <th className="pb-3">Branch Location</th>
-                    <th className="pb-3 text-right">Status</th>
+                    <th className="pb-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-850/60 font-medium">
                   {staff.map((u) => (
                     <tr key={u._id} className="hover:bg-slate-50/20">
-                      <td className="py-3.5 font-bold text-slate-850 dark:text-slate-200">{u.name}</td>
+                      <td className="py-3.5 font-bold text-slate-850 dark:text-slate-200">
+                        <div>{u.name}</div>
+                        {u.userId && <div className="text-[10px] text-slate-400 font-mono mt-0.5">{u.userId}</div>}
+                      </td>
                       <td className="py-3.5 text-slate-500 font-mono">{u.email}</td>
                       <td className="py-3.5 capitalize text-brand-600 dark:text-brand-400">{u.role.replace('_', ' ')}</td>
                       <td className="py-3.5 text-slate-500">{u.branchId?.name || 'Global Context'}</td>
                       <td className="py-3.5 text-right">
-                        <button
-                          onClick={() => handleToggleActive(u._id, u.active)}
-                          className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-all ${
-                            u.active 
-                              ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400' 
-                              : 'bg-rose-50 text-rose-600 dark:bg-rose-950/20 dark:text-rose-400'
-                          }`}
-                        >
-                          {u.active ? 'Active' : 'Disabled'}
-                        </button>
+                        <div className="flex items-center justify-end gap-2">
+                          {u.qrCodeData && (
+                            <button
+                              onClick={() => {
+                                const link = document.createElement('a');
+                                link.href = u.qrCodeData!;
+                                link.download = `QR-${u.userId || u.name}-${u.name.replace(/\s+/g, '_')}.png`;
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                              }}
+                              className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500 hover:text-brand-600 transition-all inline-flex items-center"
+                              title="Download User QR Code"
+                            >
+                              <Download size={13} />
+                            </button>
+                          )}
+                          <button
+                            onClick={() => handleToggleActive(u._id, u.active)}
+                            className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-all ${
+                              u.active 
+                                ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400' 
+                                : 'bg-rose-50 text-rose-600 dark:bg-rose-950/20 dark:text-rose-400'
+                            }`}
+                          >
+                            {u.active ? 'Active' : 'Disabled'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -312,15 +337,15 @@ const Settings: React.FC = () => {
                 <UserPlus size={20} className="text-brand-600" />
                 <span>Register Staff Member</span>
               </h3>
-              <button onClick={() => setShowStaffModal(false)} className="p-1.5 hover:bg-slate-50 rounded-xl text-slate-405 dark:hover:bg-slate-800">
-                <XCircle size={20} />
+              <button onClick={() => setShowStaffModal(false)} className="p-1.5 hover:bg-slate-50 rounded-xl text-slate-400 dark:hover:bg-slate-800">
+                <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleCreateStaff} className="p-6 space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-500">Full Name</label>
-                <input type="text" value={staffName} onChange={(e) => setFormName(e.target.value) /* Wait, staffName not formName */ || setStaffName(e.target.value)} required placeholder="Teacher Name or Operator" className="input-field" />
+                <input type="text" value={staffName} onChange={(e) => setStaffName(e.target.value)} required placeholder="Teacher Name or Operator" className="input-field" />
               </div>
 
               <div className="space-y-1.5">

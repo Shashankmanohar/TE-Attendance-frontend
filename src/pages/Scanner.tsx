@@ -28,11 +28,12 @@ const Scanner: React.FC = () => {
   const [lastScannedId, setLastScannedId] = useState<string | null>(null);
   const qrCodeInstanceRef = useRef<Html5Qrcode | null>(null);
   const logoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
+  const modalTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+ 
   // Camera selection states
   const [cameras, setCameras] = useState<{ id: string; label: string }[]>([]);
   const [selectedCameraId, setSelectedCameraId] = useState<string>('');
-
+ 
   // Fetch cameras on mount
   useEffect(() => {
     Html5Qrcode.getCameras()
@@ -51,7 +52,7 @@ const Scanner: React.FC = () => {
         console.warn('Error fetching camera devices:', err);
       });
   }, []);
-
+ 
   // Sync state if user exits fullscreen manually (e.g. by pressing Esc)
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -62,6 +63,10 @@ const Scanner: React.FC = () => {
           clearTimeout(logoTimeoutRef.current);
           logoTimeoutRef.current = null;
         }
+        if (modalTimeoutRef.current) {
+          clearTimeout(modalTimeoutRef.current);
+          modalTimeoutRef.current = null;
+        }
         setScannedStudent(null);
         setErrorMsg(null);
       }
@@ -71,16 +76,19 @@ const Scanner: React.FC = () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, [scanning]);
-
-  // Clean up logo timeout on unmount
+ 
+  // Clean up timeouts on unmount
   useEffect(() => {
     return () => {
       if (logoTimeoutRef.current) {
         clearTimeout(logoTimeoutRef.current);
       }
+      if (modalTimeoutRef.current) {
+        clearTimeout(modalTimeoutRef.current);
+      }
     };
   }, []);
-
+ 
   // Synchronous fullscreen handlers triggered by user gesture
   const handleStartScanner = async () => {
     setScanning(true);
@@ -94,7 +102,7 @@ const Scanner: React.FC = () => {
     } catch (err) {
       console.warn('Fullscreen request failed:', err);
     }
-
+ 
     if (logoTimeoutRef.current) {
       clearTimeout(logoTimeoutRef.current);
     }
@@ -102,13 +110,17 @@ const Scanner: React.FC = () => {
       setShowLogo(false);
     }, 3000);
   };
-
+ 
   const handleStopScanner = async () => {
     setScanning(false);
     setShowLogo(false);
     if (logoTimeoutRef.current) {
       clearTimeout(logoTimeoutRef.current);
       logoTimeoutRef.current = null;
+    }
+    if (modalTimeoutRef.current) {
+      clearTimeout(modalTimeoutRef.current);
+      modalTimeoutRef.current = null;
     }
     setScannedStudent(null);
     setErrorMsg(null);
@@ -120,7 +132,7 @@ const Scanner: React.FC = () => {
       console.warn('Exit fullscreen failed:', err);
     }
   };
-
+ 
   // Synthesize sounds using Web Audio API
   const playBeep = (type: 'success' | 'error') => {
     try {
@@ -136,7 +148,7 @@ const Scanner: React.FC = () => {
         gain1.gain.setValueAtTime(0.05, audioCtx.currentTime);
         osc1.start();
         osc1.stop(audioCtx.currentTime + 0.08);
-
+ 
         setTimeout(() => {
           const osc2 = audioCtx.createOscillator();
           const gain2 = audioCtx.createGain();
@@ -158,7 +170,7 @@ const Scanner: React.FC = () => {
         gain1.gain.setValueAtTime(0.08, audioCtx.currentTime);
         osc1.start();
         osc1.stop(audioCtx.currentTime + 0.15);
-
+ 
         setTimeout(() => {
           const osc2 = audioCtx.createOscillator();
           const gain2 = audioCtx.createGain();
@@ -176,38 +188,64 @@ const Scanner: React.FC = () => {
     }
   };
 
+  const handleClearModalAndResume = () => {
+    if (modalTimeoutRef.current) {
+      clearTimeout(modalTimeoutRef.current);
+      modalTimeoutRef.current = null;
+    }
+    setScannedStudent(null);
+    setErrorMsg(null);
+    setLastScannedId(null);
+    if (qrCodeInstanceRef.current && qrCodeInstanceRef.current.isScanning) {
+      try {
+        qrCodeInstanceRef.current.resume();
+      } catch (err) {
+        console.warn('Error resuming scanner:', err);
+      }
+    }
+  };
+ 
   const handleScanSuccess = async (decodedText: string) => {
     // If a scan popup is currently active, ignore new scans
     if (scannedStudent || errorMsg) return;
 
+    // Pause immediately to prevent double scans
+    if (qrCodeInstanceRef.current && qrCodeInstanceRef.current.isScanning) {
+      try {
+        qrCodeInstanceRef.current.pause(true);
+      } catch (err) {
+        console.warn('Error pausing scanner:', err);
+      }
+    }
+ 
     const studentId = decodedText.trim();
-
+ 
     // Check if the student was successfully scanned in the last 60 seconds (1 minute)
     const lastScan = sessionScans[studentId];
     if (lastScan && Date.now() - lastScan.time < 60000) {
       playBeep('error');
       setErrorMsg(`${lastScan.name} already scanned successfully in this session.`);
-      setTimeout(() => {
-        setErrorMsg(null);
+      modalTimeoutRef.current = setTimeout(() => {
+        handleClearModalAndResume();
       }, 5000);
       return;
     }
-
+ 
     if (decodedText === lastScannedId) return;
     setLastScannedId(decodedText);
     setErrorMsg(null);
     setScannedStudent(null);
-
+ 
     try {
       const response = await apiRequest('/attendance/scan', {
         method: 'POST',
         body: JSON.stringify({ studentId })
       });
-
+ 
       if (response.success) {
         playBeep('success');
         setScannedStudent(response.data);
-
+ 
         // Save successful scan to prevent frequent double-scans
         setSessionScans(prev => ({
           ...prev,
@@ -218,24 +256,20 @@ const Scanner: React.FC = () => {
         }));
         
         // Auto-clear success screen after 5 seconds
-        setTimeout(() => {
-          setScannedStudent(null);
+        modalTimeoutRef.current = setTimeout(() => {
+          handleClearModalAndResume();
         }, 5000);
       }
     } catch (err: any) {
       playBeep('error');
       setErrorMsg(err.message || 'Verification failed');
       setScannedStudent(null);
-
+ 
       // Auto-clear error screen after 5 seconds
-      setTimeout(() => {
-        setErrorMsg(null);
+      modalTimeoutRef.current = setTimeout(() => {
+        handleClearModalAndResume();
       }, 5000);
     }
-
-    setTimeout(() => {
-      setLastScannedId(null);
-    }, 6000); // Cooldown to avoid double-scans immediately
   };
 
   useEffect(() => {
@@ -561,6 +595,13 @@ const Scanner: React.FC = () => {
                 </div>
               )}
             </div>
+
+            <button
+              onClick={handleClearModalAndResume}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-600/30 text-white font-extrabold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 text-base transition-all duration-200 shadow-lg cursor-pointer"
+            >
+              Ready to Scan Next
+            </button>
           </div>
         </div>,
         document.body
@@ -586,6 +627,13 @@ const Scanner: React.FC = () => {
             <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
               Check if the student has already checked in/out, if credentials match, or if their profile has been deactivated.
             </p>
+
+            <button
+              onClick={handleClearModalAndResume}
+              className="w-full bg-rose-600 hover:bg-rose-700 hover:shadow-rose-600/30 text-white font-extrabold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 text-base transition-all duration-200 shadow-lg cursor-pointer"
+            >
+              Ready to Scan Next
+            </button>
           </div>
         </div>,
         document.body

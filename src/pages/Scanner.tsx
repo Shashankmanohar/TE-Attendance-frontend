@@ -29,6 +29,7 @@ const Scanner: React.FC = () => {
   const qrCodeInstanceRef = useRef<Html5Qrcode | null>(null);
   const logoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const modalTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [scanLoading, setScanLoading] = useState(false);
  
   // Camera selection states
   const [cameras, setCameras] = useState<{ id: string; label: string }[]>([]);
@@ -196,6 +197,7 @@ const Scanner: React.FC = () => {
     setScannedStudent(null);
     setErrorMsg(null);
     setLastScannedId(null);
+    setScanLoading(false);
     if (qrCodeInstanceRef.current && qrCodeInstanceRef.current.isScanning) {
       try {
         qrCodeInstanceRef.current.resume();
@@ -207,16 +209,18 @@ const Scanner: React.FC = () => {
  
   const handleScanSuccess = async (decodedText: string) => {
     // If a scan popup is currently active, ignore new scans
-    if (scannedStudent || errorMsg) return;
-
-    // Pause immediately to prevent double scans
+    if (scannedStudent || errorMsg || scanLoading) return;
+ 
+    // Pause immediately to prevent double scans (keep video moving)
     if (qrCodeInstanceRef.current && qrCodeInstanceRef.current.isScanning) {
       try {
-        qrCodeInstanceRef.current.pause(true);
+        qrCodeInstanceRef.current.pause(false);
       } catch (err) {
         console.warn('Error pausing scanner:', err);
       }
     }
+
+    setScanLoading(true);
  
     const studentId = decodedText.trim();
  
@@ -225,13 +229,17 @@ const Scanner: React.FC = () => {
     if (lastScan && Date.now() - lastScan.time < 60000) {
       playBeep('error');
       setErrorMsg(`${lastScan.name} already scanned successfully in this session.`);
+      setScanLoading(false);
       modalTimeoutRef.current = setTimeout(() => {
         handleClearModalAndResume();
       }, 5000);
       return;
     }
  
-    if (decodedText === lastScannedId) return;
+    if (decodedText === lastScannedId) {
+      setScanLoading(false);
+      return;
+    }
     setLastScannedId(decodedText);
     setErrorMsg(null);
     setScannedStudent(null);
@@ -242,6 +250,8 @@ const Scanner: React.FC = () => {
         body: JSON.stringify({ studentId })
       });
  
+      setScanLoading(false);
+
       if (response.success) {
         playBeep('success');
         setScannedStudent(response.data);
@@ -261,6 +271,7 @@ const Scanner: React.FC = () => {
         }, 5000);
       }
     } catch (err: any) {
+      setScanLoading(false);
       playBeep('error');
       setErrorMsg(err.message || 'Verification failed');
       setScannedStudent(null);
@@ -508,6 +519,13 @@ const Scanner: React.FC = () => {
             <div className="relative w-full max-w-md aspect-[4/3] sm:aspect-square rounded-[32px] p-2 bg-slate-900/40 border border-slate-800/60 shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-sm">
               <div className="w-full h-full rounded-[24px] overflow-hidden relative bg-black">
                 <div id="qr-scanner-box" className="w-full h-full"></div>
+                
+                {scanLoading && (
+                  <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center z-20 transition-all duration-200 animate-fade-in">
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand-500"></div>
+                    <span className="text-xs font-bold mt-3 text-white tracking-widest font-mono animate-pulse">VERIFYING QR CODE...</span>
+                  </div>
+                )}
                 
                 {/* HUD Targeting Box Overlaid */}
                 <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">

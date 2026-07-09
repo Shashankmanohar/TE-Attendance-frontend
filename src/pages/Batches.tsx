@@ -5,7 +5,7 @@ import { Plus, Edit2, Trash2, X, BookOpen, Clock } from 'lucide-react';
 interface Batch {
   _id: string;
   name: string;
-  class: '11th' | '12th';
+  class: '11th' | '12th' | 'Dropper';
   course: 'JEE' | 'NEET';
   subject: string;
   timings: string;
@@ -26,7 +26,7 @@ const Batches: React.FC = () => {
 
   // Form states
   const [formName, setFormName] = useState('');
-  const [formClass, setFormClass] = useState<'11th' | '12th'>('12th');
+  const [formClass, setFormClass] = useState<'11th' | '12th' | 'Dropper'>('12th');
   const [formCourse, setFormCourse] = useState<'JEE' | 'NEET'>('JEE');
   const [formSubject, setFormSubject] = useState('');
   const [formTimings, setFormTimings] = useState('');
@@ -222,6 +222,7 @@ const Batches: React.FC = () => {
                   <select value={formClass} onChange={(e) => setFormClass(e.target.value as any)} className="input-field">
                     <option value="11th">Class 11th</option>
                     <option value="12th">Class 12th</option>
+                    <option value="Dropper">Dropper</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">

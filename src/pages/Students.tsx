@@ -26,7 +26,7 @@ interface Student {
   address: string;
   admissionDate: string;
   photoUrl: string;
-  class: '11th' | '12th';
+  class: '11th' | '12th' | 'Dropper';
   course: 'JEE' | 'NEET';
   batchId: {
     _id: string;
@@ -98,7 +98,7 @@ const Students: React.FC = () => {
   const [formParentPhone, setFormParentPhone] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formAddress, setFormAddress] = useState('');
-  const [formClass, setFormClass] = useState<'11th' | '12th'>('12th');
+  const [formClass, setFormClass] = useState<'11th' | '12th' | 'Dropper'>('12th');
   const [formCourse, setFormCourse] = useState<'JEE' | 'NEET'>('JEE');
   const [formBatchId, setFormBatchId] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -358,6 +358,7 @@ const Students: React.FC = () => {
             <option value="">All Classes</option>
             <option value="11th">11th Standard</option>
             <option value="12th">12th Standard</option>
+            <option value="Dropper">Dropper</option>
           </select>
         </div>
 
@@ -607,6 +608,7 @@ const Students: React.FC = () => {
                   <select value={formClass} onChange={(e) => setFormClass(e.target.value as any)} className="input-field">
                     <option value="11th">Class 11th Standard</option>
                     <option value="12th">Class 12th Standard</option>
+                    <option value="Dropper">Dropper</option>
                   </select>
                 </div>
 

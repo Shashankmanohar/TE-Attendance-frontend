@@ -23,7 +23,7 @@ interface AttendanceRecord {
   student?: {
     name: string;
     rollNumber: string;
-    class: '11th' | '12th';
+    class: '11th' | '12th' | 'Dropper';
     course: 'JEE' | 'NEET';
     batchId: {
       name: string;
@@ -268,6 +268,7 @@ const Attendance: React.FC = () => {
             <option value="">All Classes</option>
             <option value="11th">11th Standard</option>
             <option value="12th">12th Standard</option>
+            <option value="Dropper">Dropper</option>
           </select>
 
           <select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)} className="input-field py-2.5">

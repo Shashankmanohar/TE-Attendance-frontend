@@ -21,8 +21,8 @@ interface Student {
   name: string;
   rollNumber: string;
   phoneNumber: string;
-  parentPhoneNumber: string;
-  email?: string;
+  parentPhoneNumber?: string;
+  fatherName?: string;
   address: string;
   admissionDate: string;
   photoUrl: string;
@@ -96,7 +96,7 @@ const Students: React.FC = () => {
   const [formRollNumber, setFormRollNumber] = useState('');
   const [formPhone, setFormPhone] = useState('');
   const [formParentPhone, setFormParentPhone] = useState('');
-  const [formEmail, setFormEmail] = useState('');
+  const [formFatherName, setFormFatherName] = useState('');
   const [formAddress, setFormAddress] = useState('');
   const [formClass, setFormClass] = useState<'11th' | '12th' | 'Dropper'>('12th');
   const [formCourse, setFormCourse] = useState<'JEE' | 'NEET'>('JEE');
@@ -213,7 +213,7 @@ const Students: React.FC = () => {
     setFormRollNumber('');
     setFormPhone('');
     setFormParentPhone('');
-    setFormEmail('');
+    setFormFatherName('');
     setFormAddress('');
     setFormClass('12th');
     setFormCourse('JEE');
@@ -228,8 +228,8 @@ const Students: React.FC = () => {
     setFormName(student.name);
     setFormRollNumber(student.rollNumber);
     setFormPhone(student.phoneNumber);
-    setFormParentPhone(student.parentPhoneNumber);
-    setFormEmail(student.email || '');
+    setFormParentPhone(student.parentPhoneNumber || '');
+    setFormFatherName(student.fatherName || '');
     setFormAddress(student.address);
     setFormClass(student.class);
     setFormCourse(student.course);
@@ -260,7 +260,7 @@ const Students: React.FC = () => {
       formData.append('rollNumber', formRollNumber);
       formData.append('phoneNumber', formPhone);
       formData.append('parentPhoneNumber', formParentPhone);
-      formData.append('email', formEmail);
+      formData.append('fatherName', formFatherName);
       formData.append('address', formAddress);
       formData.append('classLvl', formClass);
       formData.append('course', formCourse);
@@ -445,7 +445,7 @@ const Students: React.FC = () => {
                       <span className="font-semibold text-slate-700 dark:text-slate-300">{student.batchId?.name || 'N/A'}</span>
                       <p className="text-xs text-slate-400 font-mono">{student.batchId?.timings || ''}</p>
                     </td>
-                    <td className="p-5 text-slate-500 font-mono text-xs">{student.parentPhoneNumber}</td>
+                    <td className="p-5 text-slate-500 font-mono text-xs">{student.parentPhoneNumber || '—'}</td>
 
                     <td className="p-5 text-right">
                       <div className="flex justify-end gap-1.5">
@@ -586,13 +586,13 @@ const Students: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-500">Parent Phone Number</label>
-                  <input type="text" value={formParentPhone} onChange={(e) => setFormParentPhone(e.target.value)} required placeholder="+919876543219" className="input-field" />
+                  <label className="text-xs font-semibold text-slate-500">Parent Phone Number (Optional)</label>
+                  <input type="text" value={formParentPhone} onChange={(e) => setFormParentPhone(e.target.value)} placeholder="+919876543219" className="input-field" />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-500">Email Address (Optional)</label>
-                  <input type="email" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} placeholder="aarav.sharma@gmail.com" className="input-field" />
+                  <label className="text-xs font-semibold text-slate-500">Father's Name (Optional)</label>
+                  <input type="text" value={formFatherName} onChange={(e) => setFormFatherName(e.target.value)} placeholder="Rajesh Sharma" className="input-field" />
                 </div>
 
                 <div className="space-y-1.5">

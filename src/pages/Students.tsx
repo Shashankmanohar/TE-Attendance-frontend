@@ -434,6 +434,7 @@ const Students: React.FC = () => {
                       <div>
                         <h4 className="font-bold text-slate-800 dark:text-slate-200">{student.name}</h4>
                         <p className="text-xs text-slate-400">Roll: {student.rollNumber} • {student.phoneNumber}</p>
+                        {student.fatherName && <p className="text-xs text-slate-400 font-medium">Father: {student.fatherName}</p>}
                       </div>
                     </td>
                     <td className="p-5 font-mono text-xs font-bold text-brand-600 dark:text-brand-400">{student.studentId}</td>
@@ -445,7 +446,7 @@ const Students: React.FC = () => {
                       <span className="font-semibold text-slate-700 dark:text-slate-300">{student.batchId?.name || 'N/A'}</span>
                       <p className="text-xs text-slate-400 font-mono">{student.batchId?.timings || ''}</p>
                     </td>
-                    <td className="p-5 text-slate-500 font-mono text-xs">{student.parentPhoneNumber || '—'}</td>
+                    <td className="p-5 text-slate-500 font-mono text-xs">{student.parentPhoneNumber || student.phoneNumber || '—'}</td>
 
                     <td className="p-5 text-right">
                       <div className="flex justify-end gap-1.5">

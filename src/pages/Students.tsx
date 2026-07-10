@@ -401,7 +401,7 @@ const Students: React.FC = () => {
                 <th className="p-5">Student ID</th>
                 <th className="p-5">Course / Class</th>
                 <th className="p-5">Assigned Batch</th>
-                <th className="p-5">Parent Phone</th>
+                <th className="p-5">Student Phone</th>
                 <th className="p-5 text-right">Actions</th>
               </tr>
             </thead>
@@ -446,7 +446,7 @@ const Students: React.FC = () => {
                       <span className="font-semibold text-slate-700 dark:text-slate-300">{student.batchId?.name || 'N/A'}</span>
                       <p className="text-xs text-slate-400 font-mono">{student.batchId?.timings || ''}</p>
                     </td>
-                    <td className="p-5 text-slate-500 font-mono text-xs">{student.parentPhoneNumber || student.phoneNumber || '—'}</td>
+                    <td className="p-5 text-slate-500 font-mono text-xs">{student.phoneNumber || student.parentPhoneNumber || '—'}</td>
 
                     <td className="p-5 text-right">
                       <div className="flex justify-end gap-1.5">
